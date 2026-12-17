@@ -1,9 +1,5 @@
-# aeon from the weasel2-ensemble-sharing branch of the fork.
-# NOTE: the branch is not committed/pushed yet (changes are staged locally
-# in the fork as of this writing). Once committed and pushed, replace the
-# branch name below with the commit hash it was tested at, same as this
-# repo's sibling benchmarks do.
-aeon @ git+https://github.com/johannfaouzi/aeon.git@weasel2-ensemble-sharing
+# aeon from the pull request branch, at the commit the results were obtained at.
+aeon @ git+https://github.com/johannfaouzi/aeon.git@ed2903c1ecc1b50d9de66671b8b591f4b5cafe2e
 joblib==1.6.0
 numba==0.61.2
 numpy==2.2.6

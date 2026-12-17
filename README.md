@@ -8,7 +8,7 @@ The questions this repository answers: does the change produce the exact same ou
 
 ## Reproducing the results
 
-The benchmark tests the exact code of the pull request: `requirements.txt` installs aeon from the PR branch. The branch is not committed/pushed yet, so `requirements.txt` currently pins the branch name (`weasel2-ensemble-sharing`) rather than a commit; once it is pushed, replace that line with the commit hash the results below were obtained at. The other dependencies are pinned to the versions used for the results below.
+The benchmark tests the exact code of the pull request: `requirements.txt` installs aeon from the pull request branch, pinned to commit `ed2903c1e`, the commit the results below were obtained at. The other dependencies are pinned to the versions used for the results below.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
