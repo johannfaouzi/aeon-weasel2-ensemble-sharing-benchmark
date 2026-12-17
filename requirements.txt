@@ -1,0 +1,15 @@
+# aeon from the weasel2-ensemble-sharing branch of the fork.
+# NOTE: the branch is not committed/pushed yet (changes are staged locally
+# in the fork as of this writing). Once committed and pushed, replace the
+# branch name below with the commit hash it was tested at, same as this
+# repo's sibling benchmarks do.
+aeon @ git+https://github.com/johannfaouzi/aeon.git@weasel2-ensemble-sharing
+joblib==1.6.0
+numba==0.61.2
+numpy==2.2.6
+pandas==2.3.3
+pytest==9.1.1
+scikit-learn==1.7.2
+scipy==1.15.3
+matplotlib==3.10.9
+tabulate==0.10.0
