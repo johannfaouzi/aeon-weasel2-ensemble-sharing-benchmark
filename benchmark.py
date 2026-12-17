@@ -129,6 +129,22 @@ def time_one(cls, X, y, Xte, random_state, repeats, n_jobs=1):
     return min(fit_times), min(transform_times), out_shapes
 
 
+def time_both(orig_cls, new_cls, X, y, Xte, random_state, repeats, n_jobs=1):
+    """Run time_one for both implementations, alternating between them.
+
+    Alternating spreads any slowdown of the machine over both implementations
+    instead of biasing whichever runs during it.
+    """
+    runs = {"original": [], "grouped": []}
+    for _ in range(repeats):
+        for label, cls in [("original", orig_cls), ("grouped", new_cls)]:
+            runs[label].append(time_one(cls, X, y, Xte, random_state, 1, n_jobs))
+    return {
+        label: (min(r[0] for r in rs), min(r[1] for r in rs), rs[0][2])
+        for label, rs in runs.items()
+    }
+
+
 def cmd_speed(args):
     warmup()
     orig_cls, new_cls = _load_original_cls(), _load_new_cls()
@@ -139,10 +155,11 @@ def cmd_speed(args):
         except Exception as e:
             print(f"skipping {name}: {type(e).__name__}: {e}", file=sys.stderr)
             continue
-        for label, cls in [("original", orig_cls), ("grouped", new_cls)]:
-            fit_t, tr_t, shapes = time_one(
-                cls, X, y, Xte, args.random_state, args.repeats
-            )
+        timings = time_both(
+            orig_cls, new_cls, X, y, Xte, args.random_state, args.repeats
+        )
+        for label in ("original", "grouped"):
+            fit_t, tr_t, shapes = timings[label]
             rows.append(
                 dict(
                     dataset=name,
@@ -166,10 +183,11 @@ def cmd_scaling(args):
     for name in args.configs or list(SYNTHETIC_CONFIGS):
         n_cases, n_timepoints, n_classes = SYNTHETIC_CONFIGS[name]
         X, y, Xte, _ = make_synthetic(n_cases, n_timepoints, n_classes)
-        for label, cls in [("original", orig_cls), ("grouped", new_cls)]:
-            fit_t, tr_t, shapes = time_one(
-                cls, X, y, Xte, args.random_state, args.repeats
-            )
+        timings = time_both(
+            orig_cls, new_cls, X, y, Xte, args.random_state, args.repeats
+        )
+        for label in ("original", "grouped"):
+            fit_t, tr_t, shapes = timings[label]
             rows.append(
                 dict(
                     config=name,
@@ -227,10 +245,11 @@ def cmd_parallel(args):
         n_cases, n_timepoints, n_classes = SYNTHETIC_CONFIGS[name]
         X, y, Xte, _ = make_synthetic(n_cases, n_timepoints, n_classes)
         for n_jobs in args.n_jobs:
-            for label, cls in [("original", orig_cls), ("grouped", new_cls)]:
-                fit_t, tr_t, _ = time_one(
-                    cls, X, y, Xte, args.random_state, args.repeats, n_jobs
-                )
+            timings = time_both(
+                orig_cls, new_cls, X, y, Xte, args.random_state, args.repeats, n_jobs
+            )
+            for label in ("original", "grouped"):
+                fit_t, tr_t, _ = timings[label]
                 peak_kb, _ = _measure_memory_subprocess(
                     label, name, args.random_state, n_jobs
                 )
@@ -300,11 +319,26 @@ def _measure_memory_subprocess(impl, config_name, random_state, n_jobs=1):
 
 
 def _write_results(rows, results_dir, filename):
+    """Write rows, replacing the rows of the same runs already in the file.
+
+    A run is identified by its dataset or config, n_jobs (if any) and
+    implementation, so a command can be split into several invocations.
+    """
     results_dir = Path(results_dir)
     results_dir.mkdir(parents=True, exist_ok=True)
     df = pd.DataFrame(rows)
-    df.to_csv(results_dir / filename, index=False)
-    print(f"wrote {results_dir / filename}")
+    path = results_dir / filename
+    if path.exists():
+        old = pd.read_csv(path)
+        keys = [
+            k
+            for k in ("dataset", "config", "n_jobs", "implementation")
+            if k in df.columns
+        ]
+        merged = old.merge(df[keys], on=keys, how="left", indicator=True)
+        df = pd.concat([old[merged["_merge"] == "left_only"], df], ignore_index=True)
+    df.to_csv(path, index=False)
+    print(f"wrote {path}")
 
 
 def main():

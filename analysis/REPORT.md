@@ -6,9 +6,9 @@ Correctness (bit-identical output) is checked separately via `make test`, not he
 
 | dataset          |   n_cases_train |   n_timepoints |   fit_time_grouped |   fit_time_original |   transform_time_grouped |   transform_time_original |   fit_speedup |   transform_speedup |
 |:-----------------|----------------:|---------------:|-------------------:|--------------------:|-------------------------:|--------------------------:|--------------:|--------------------:|
-| ArrowHead        |              36 |            251 |              0.323 |               0.423 |                    0.298 |                     0.38  |         1.308 |               1.273 |
-| GunPoint         |              50 |            150 |              0.338 |               0.434 |                    0.162 |                     0.213 |         1.286 |               1.309 |
-| ItalyPowerDemand |              67 |             24 |              0.175 |               0.34  |                    0.157 |                     0.319 |         1.945 |               2.027 |
+| ArrowHead        |              36 |            251 |              0.403 |               0.719 |                    0.454 |                     0.676 |         1.782 |               1.489 |
+| GunPoint         |              50 |            150 |              0.454 |               0.748 |                    0.245 |                     0.373 |         1.647 |               1.522 |
+| ItalyPowerDemand |              67 |             24 |              0.266 |               0.662 |                    0.236 |                     0.557 |         2.488 |               2.357 |
 
 ![fit_transform speedup, real datasets](speed_fit_speedup.png)
 
@@ -16,12 +16,12 @@ Correctness (bit-identical output) is checked separately via `make test`, not he
 
 | config   |   n_cases |   n_timepoints |   n_classes |   fit_time_grouped |   fit_time_original |   transform_time_grouped |   transform_time_original |   fit_speedup |   transform_speedup |
 |:---------|----------:|---------------:|------------:|-------------------:|--------------------:|-------------------------:|--------------------------:|--------------:|--------------------:|
-| large-a  |       280 |            120 |           3 |              3.038 |               4.286 |                    0.189 |                     0.317 |         1.411 |               1.682 |
-| large-b  |       500 |            200 |           5 |              7.659 |               9.342 |                    0.618 |                     0.846 |         1.22  |               1.368 |
-| medium-a |       280 |             50 |           2 |              1.245 |               2.236 |                    0.057 |                     0.127 |         1.797 |               2.232 |
-| medium-b |       300 |             60 |           3 |              1.466 |               2.508 |                    0.069 |                     0.144 |         1.71  |               2.083 |
-| small-a  |        80 |             60 |           2 |              0.285 |               0.445 |                    0.022 |                     0.042 |         1.562 |               1.896 |
-| small-b  |       200 |             40 |           4 |              0.479 |               0.778 |                    0.021 |                     0.051 |         1.624 |               2.455 |
+| large-a  |       280 |            120 |           3 |              4.874 |               7.652 |                    0.279 |                     0.484 |         1.57  |               1.732 |
+| large-b  |       500 |            200 |           5 |             11.899 |              15.798 |                    0.897 |                     1.286 |         1.328 |               1.434 |
+| medium-a |       280 |             50 |           2 |              2.243 |               4.502 |                    0.077 |                     0.186 |         2.007 |               2.42  |
+| medium-b |       300 |             60 |           3 |              2.566 |               4.88  |                    0.097 |                     0.215 |         1.902 |               2.219 |
+| small-a  |        80 |             60 |           2 |              0.44  |               0.804 |                    0.028 |                     0.06  |         1.828 |               2.094 |
+| small-b  |       200 |             40 |           4 |              0.887 |               1.632 |                    0.029 |                     0.074 |         1.839 |               2.536 |
 
 ![fit_transform speedup, synthetic data](scaling_fit_speedup.png)
 
@@ -29,12 +29,12 @@ Correctness (bit-identical output) is checked separately via `make test`, not he
 
 | config   |   n_cases |   n_timepoints |   n_classes |   original_mib |   grouped_mib |   peak_rss_ratio |
 |:---------|----------:|---------------:|------------:|---------------:|--------------:|-----------------:|
-| large-a  |       280 |            120 |           3 |        445.219 |       444.91  |            0.999 |
-| large-b  |       500 |            200 |           5 |        626.785 |       628.031 |            1.002 |
-| medium-a |       280 |             50 |           2 |        393.703 |       384.977 |            0.978 |
-| medium-b |       300 |             60 |           3 |        402.008 |       390.914 |            0.972 |
-| small-a  |        80 |             60 |           2 |        259.859 |       267.582 |            1.03  |
-| small-b  |       200 |             40 |           4 |        289.5   |       293.332 |            1.013 |
+| large-a  |       280 |            120 |           3 |        445.586 |       446.988 |            1.003 |
+| large-b  |       500 |            200 |           5 |        625.707 |       625.23  |            0.999 |
+| medium-a |       280 |             50 |           2 |        391.926 |       377.68  |            0.964 |
+| medium-b |       300 |             60 |           3 |        402.312 |       388.898 |            0.967 |
+| small-a  |        80 |             60 |           2 |        260.02  |       263.918 |            1.015 |
+| small-b  |       200 |             40 |           4 |        289.344 |       290.637 |            1.004 |
 
 ![peak RSS ratio](memory_ratio.png)
 
@@ -42,23 +42,23 @@ Correctness (bit-identical output) is checked separately via `make test`, not he
 
 | config   |   n_jobs | implementation   |   fit_time |   transform_time |   fit_speedup_vs_original_n_jobs_1 |   peak_rss_mib |
 |:---------|---------:|:-----------------|-----------:|-----------------:|-----------------------------------:|---------------:|
-| large-a  |        1 | grouped          |      3.053 |            0.189 |                              1.5   |        445.984 |
-| large-a  |        1 | original         |      4.58  |            0.344 |                              1     |        444.945 |
-| large-a  |        2 | grouped          |      3.424 |            0.242 |                              1.338 |        460.129 |
-| large-a  |        2 | original         |      4.842 |            0.39  |                              0.946 |        462.613 |
-| large-a  |        4 | grouped          |      3.6   |            0.227 |                              1.272 |        489.602 |
-| large-a  |        4 | original         |      5.175 |            0.413 |                              0.885 |        493.914 |
-| large-b  |        1 | grouped          |      8.908 |            0.686 |                              1.221 |        625.836 |
-| large-b  |        1 | original         |     10.875 |            0.935 |                              1     |        621.035 |
-| large-b  |        2 | grouped          |      8.548 |            0.681 |                              1.272 |        661.477 |
-| large-b  |        2 | original         |     10.247 |            0.908 |                              1.061 |        682.777 |
-| large-b  |        4 | grouped          |      8.459 |            0.657 |                              1.286 |        737.152 |
-| large-b  |        4 | original         |     10.355 |            0.916 |                              1.05  |        725.996 |
-| medium-a |        1 | grouped          |      1.276 |            0.057 |                              1.783 |        384.188 |
-| medium-a |        1 | original         |      2.274 |            0.127 |                              1     |        393.676 |
-| medium-a |        2 | grouped          |      1.443 |            0.084 |                              1.576 |        385.16  |
-| medium-a |        2 | original         |      2.621 |            0.178 |                              0.867 |        398.445 |
-| medium-a |        4 | grouped          |      1.547 |            0.077 |                              1.47  |        396.762 |
-| medium-a |        4 | original         |      2.808 |            0.181 |                              0.81  |        411.332 |
+| large-a  |        1 | grouped          |      4.817 |            0.275 |                              1.577 |        446.98  |
+| large-a  |        1 | original         |      7.597 |            0.485 |                              1     |        444.184 |
+| large-a  |        2 | grouped          |      5.56  |            0.353 |                              1.366 |        410.852 |
+| large-a  |        2 | original         |      8.661 |            0.592 |                              0.877 |        469.547 |
+| large-a  |        4 | grouped          |      5.106 |            0.342 |                              1.488 |        488.172 |
+| large-a  |        4 | original         |      8.142 |            0.618 |                              0.933 |        490.852 |
+| large-b  |        1 | grouped          |     11.608 |            0.893 |                              1.332 |        625.57  |
+| large-b  |        1 | original         |     15.457 |            1.257 |                              1     |        625.664 |
+| large-b  |        2 | grouped          |     13.117 |            0.985 |                              1.178 |        632.402 |
+| large-b  |        2 | original         |     17.282 |            1.369 |                              0.894 |        661.727 |
+| large-b  |        4 | grouped          |     12.251 |            0.97  |                              1.262 |        739.691 |
+| large-b  |        4 | original         |     16.513 |            1.36  |                              0.936 |        729.242 |
+| medium-a |        1 | grouped          |      2.214 |            0.077 |                              2.023 |        380.414 |
+| medium-a |        1 | original         |      4.479 |            0.188 |                              1     |        393.824 |
+| medium-a |        2 | grouped          |      2.499 |            0.13  |                              1.793 |        377.508 |
+| medium-a |        2 | original         |      5.047 |            0.289 |                              0.887 |        399.797 |
+| medium-a |        4 | grouped          |      2.316 |            0.122 |                              1.934 |        381.445 |
+| medium-a |        4 | original         |      4.697 |            0.292 |                              0.954 |        408.879 |
 
 ![fit_transform time against n_jobs](parallel_fit_time.png)
